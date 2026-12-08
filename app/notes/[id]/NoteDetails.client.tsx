@@ -3,7 +3,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { useParams } from 'next/navigation';
+import { useParams, useRouter } from 'next/navigation';
 
 import { fetchNoteById } from '@/lib/api';
 
@@ -11,12 +11,13 @@ import css from './NoteDetails.module.css';
 
 export default function NoteDetailsClient() {
   const { id } = useParams<{ id: string }>();
+  const router = useRouter();
 
-  const {
-    data: note,
-    isLoading,
-   
-  } = useQuery({
+  const handleBack = () => {
+    router.back();
+  };
+
+  const { data: note, isLoading } = useQuery({
     queryKey: ['note', id],
     queryFn: () => fetchNoteById(id),
     refetchOnMount: false,
@@ -35,6 +36,10 @@ export default function NoteDetailsClient() {
     <main className={css.main}>
       <div className={css.container}>
         <div className={css.item}>
+          <button className={css.backBtn} onClick={handleBack} type='button'>
+            Back
+          </button>
+
           <div className={css.header}>
             <h2>{note.title}</h2>
           </div>
@@ -44,12 +49,8 @@ export default function NoteDetailsClient() {
           <p className={css.content}>{note.content}</p>
 
           <p className={css.date}>
-            Created{' '}
-            <time dateTime={note.createdAt}>
-              {note.createdAt}
-            </time>
+            Created <time dateTime={note.createdAt}>{note.createdAt}</time>
           </p>
-          
         </div>
       </div>
     </main>
